@@ -83,6 +83,12 @@ class block_slxdslider_edit_form extends block_edit_form {
         $mform->setDefault('config_height', slides::DEFAULT_HEIGHT);
         $mform->hideIf('config_height', 'config_aspectratio', 'neq', slides::SIZE_HEIGHT);
 
+        $mform->addElement('text', 'config_maxheight', get_string('maxheight', 'block_slxdslider'), ['size' => 5]);
+        $mform->setType('config_maxheight', PARAM_INT);
+        $mform->setDefault('config_maxheight', 0);
+        $mform->addHelpButton('config_maxheight', 'maxheight', 'block_slxdslider');
+        $mform->hideIf('config_maxheight', 'config_aspectratio', 'eq', slides::SIZE_HEIGHT);
+
         // Repeatable slides.
         $count = max(1, count((array) ($this->block->config->slides ?? [])));
         $positions = [];
@@ -196,6 +202,11 @@ class block_slxdslider_edit_form extends block_edit_form {
             $height = (int) ($data['config_height'] ?? 0);
             if ($height < 100 || $height > 2000) {
                 $errors['config_height'] = get_string('errorheight', 'block_slxdslider');
+            }
+        } else {
+            $maxheight = (int) ($data['config_maxheight'] ?? 0);
+            if ($maxheight !== 0 && ($maxheight < 100 || $maxheight > 2000)) {
+                $errors['config_maxheight'] = get_string('errormaxheight', 'block_slxdslider');
             }
         }
 

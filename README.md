@@ -19,6 +19,8 @@ colores y el aspecto los pone el tema mediante propiedades personalizadas de CSS
     sin imagen muestran siempre su texto sobre el color de acento. Si se oculta el pie, el texto queda disponible para
     lectores de pantalla.
   - **Tamaño**: proporción 16:9 (por defecto), 21:9, 3:1, 4:3 o 1:1, o una altura fija en píxeles.
+  - **Altura máxima** (solo con proporción): tope en píxeles para que no resulte demasiado alto en pantallas anchas;
+    0 (por defecto) sin límite.
   - **Título del bloque** opcional; si está vacío, el bloque se muestra sin cabecera.
 - **Controles**: flechas anterior/siguiente, puntos (indicadores) y botón de pausar/reanudar, visible solo cuando hay
   paso automático. Con una sola diapositiva no se muestran controles.
@@ -87,7 +89,10 @@ Se pueden definir en `:root`, en el bloque (`.block_slxdslider`) o en el carruse
 | `--slxdslider-duration` | `0.5s` | Duración de la transición. |
 | `--slxdslider-radius` | `0` | Radio de las esquinas de las diapositivas. |
 
-El tamaño lo fija cada instancia con `--slxdslider-ratio` (p. ej. `16 / 9`) o `--slxdslider-height`.
+El tamaño lo fija cada instancia con `--slxdslider-ratio` (p. ej. `16 / 9`) o `--slxdslider-height`. Con una proporción,
+la opción «Altura máxima» de la instancia (0 = sin límite, por defecto) añade `--slxdslider-max-height`: el carrusel
+mantiene la proporción mientras es estrecho y deja de crecer en altura al alcanzar ese valor (las imágenes se recortan con
+`object-fit: cover`).
 
 ## Capacidades
 

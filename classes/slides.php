@@ -104,6 +104,7 @@ class slides {
         $settings->aspectratio = ($size === self::SIZE_HEIGHT || array_key_exists($size, self::get_ratios())) ? $size : '16x9';
         $height = (int) ($config->height ?? self::DEFAULT_HEIGHT);
         $settings->height = $height > 0 ? $height : self::DEFAULT_HEIGHT;
+        $settings->maxheight = max(0, (int) ($config->maxheight ?? 0));
         $settings->slides = [];
         foreach (array_values((array) ($config->slides ?? [])) as $slide) {
             $slide = (object) $slide;
@@ -137,6 +138,7 @@ class slides {
         $config->showcaption = empty($data->showcaption) ? 0 : 1;
         $config->aspectratio = $data->aspectratio ?? '16x9';
         $config->height = (int) ($data->height ?? self::DEFAULT_HEIGHT);
+        $config->maxheight = max(0, (int) ($data->maxheight ?? 0));
 
         $items = [];
         foreach (array_keys((array) ($data->slidetitle ?? [])) as $i) {

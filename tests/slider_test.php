@@ -83,11 +83,14 @@ final class slider_test extends \advanced_testcase {
         $this->assertSame(slides::MODE_SIMPLE, $settings->displaymode);
         $this->assertTrue($settings->showcaption);
         $this->assertSame('16x9', $settings->aspectratio);
+        $this->assertSame(0, $settings->maxheight);
         $this->assertSame([], $settings->slides);
 
         $settings = slides::get_settings((object) ['autoplay' => 0, 'interval' => 1000, 'displaymode' => 'bogus',
-            'aspectratio' => 'bogus', 'showcaption' => 0, 'slides' => [['title' => ' A ', 'url' => 'javascript:alert(1)']]]);
+            'aspectratio' => 'bogus', 'showcaption' => 0, 'maxheight' => -5,
+            'slides' => [['title' => ' A ', 'url' => 'javascript:alert(1)']]]);
         $this->assertFalse($settings->autoplay);
+        $this->assertSame(0, $settings->maxheight);
         $this->assertSame(slides::MAX_INTERVAL, $settings->interval);
         $this->assertSame(slides::MODE_SIMPLE, $settings->displaymode);
         $this->assertSame('16x9', $settings->aspectratio);
@@ -112,6 +115,7 @@ final class slider_test extends \advanced_testcase {
             'showcaption' => 1,
             'aspectratio' => '3x1',
             'height' => 400,
+            'maxheight' => 500,
             'slidecount' => 3,
             'slideimage' => [0 => $this->create_draft_image('first.png'), 1 => 0, 2 => $this->create_draft_image('third.png'),
                 3 => file_get_unused_draft_itemid()],
@@ -126,6 +130,7 @@ final class slider_test extends \advanced_testcase {
 
         $this->assertSame('News', $config->title);
         $this->assertSame(slides::MODE_PEEK, $config->displaymode);
+        $this->assertSame(500, $config->maxheight);
         $this->assertCount(3, $config->slides);
         $this->assertSame('Second', $config->slides[0]->title);
         $this->assertSame('', $config->slides[1]->title);
@@ -207,6 +212,11 @@ final class slider_test extends \advanced_testcase {
         $this->assertCount(2, $data['slides']);
         $this->assertCount(2, $data['indicators']);
 
+        // A maximum height caps the aspect ratio.
+        $config->maxheight = 500;
+        $capped = (new slider($config, $context))->export_for_template($PAGE->get_renderer('block_slxdslider'));
+        $this->assertSame('--slxdslider-ratio: 21 / 9; --slxdslider-max-height: 500px;', $capped['style']);
+
         [$first, $second] = $data['slides'];
         $this->assertSame('1 of 2', $first['label']);
         $this->assertTrue($first['active']);
@@ -225,6 +235,7 @@ final class slider_test extends \advanced_testcase {
         $config->slides = [$config->slides[1]];
         $config->aspectratio = slides::SIZE_HEIGHT;
         $config->height = 300;
+        // The maximum height only applies to aspect ratios.
         $data = (new slider($config, $context))->export_for_template($PAGE->get_renderer('block_slxdslider'));
         $this->assertFalse($data['autoplay']);
         $this->assertFalse($data['multiple']);

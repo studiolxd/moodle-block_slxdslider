@@ -15,7 +15,8 @@
  *   --slxdslider-neighbour-opacity   Opacity of the neighbouring slides.
  *   --slxdslider-duration            Duration of the transition between slides.
  *   --slxdslider-radius              Corner radius of the slides.
- * The size comes from the block settings as --slxdslider-ratio or --slxdslider-height.
+ * The size comes from the block settings as --slxdslider-ratio (optionally capped by --slxdslider-max-height)
+ * or --slxdslider-height.
  */
 
 .block_slxdslider .card-body {
@@ -42,8 +43,11 @@
 
 .slxdslider-viewport {
     position: relative;
+    /* An explicit width keeps the maximum height from narrowing the slider through the aspect ratio. */
+    width: 100%;
     overflow: hidden;
     aspect-ratio: var(--slxdslider-ratio, 16 / 9);
+    max-height: var(--slxdslider-max-height, none);
 }
 
 .slxdslider-fixedheight .slxdslider-viewport {

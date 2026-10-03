@@ -112,6 +112,9 @@ class slider implements named_templatable, renderable {
             $style = '--slxdslider-height: ' . $settings->height . 'px;';
         } else {
             $style = '--slxdslider-ratio: ' . slides::get_ratios()[$settings->aspectratio] . ';';
+            if ($settings->maxheight) {
+                $style .= ' --slxdslider-max-height: ' . $settings->maxheight . 'px;';
+            }
         }
 
         $autoplay = $multiple && $settings->autoplay;
