@@ -1,0 +1,40 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template block_slxdslider/indicators
+
+    Indicators (dots) of the slider: one button per slide; the current one has aria-current.
+
+    Context variables required for this template:
+    * uniqid - Unique id of the slider.
+    * indicators - List of {index, number, active}.
+
+    Example context (json):
+    {
+        "uniqid": "slxdslider-example",
+        "indicators": [
+            {"index": 0, "number": 1, "active": true},
+            {"index": 1, "number": 2, "active": false}
+        ]
+    }
+}}
+<div class="slxdslider-indicators" role="group" aria-label="{{#str}} chooseslide, block_slxdslider {{/str}}">
+    {{#indicators}}
+        <button type="button" class="slxdslider-dot" data-action="goto" data-index="{{index}}"
+            aria-label="{{#str}} gotoslide, block_slxdslider, {{number}} {{/str}}"{{#active}} aria-current="true"{{/active}}></button>
+    {{/indicators}}
+</div>

@@ -1,0 +1,72 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template block_slxdslider/slide
+
+    One slide of the slider. The slides that are not current are hidden from assistive technologies and inert.
+
+    Context variables required for this template:
+    * uniqid - Unique id of the slider (from the parent context).
+    * index - Index of the slide (0-based).
+    * label - "X of N" label.
+    * active - Whether this is the current slide.
+    * hasimage - Whether the slide has an image.
+    * imageurl - URL of the image.
+    * alt - Alternative text of the image (empty if decorative).
+    * title - Formatted title (HTML-safe).
+    * description - Formatted description (HTML-safe).
+    * hastext - Whether there is a title or a description.
+    * url - Link of the slide.
+    * haslink - Whether the slide is a link.
+    * showcaption - Whether the title and the description are shown in the caption bar.
+    * textonly - Whether the slide has no image.
+
+    Example context (json):
+    {
+        "uniqid": "slxdslider-example",
+        "index": 0,
+        "label": "1 of 3",
+        "active": true,
+        "hasimage": true,
+        "imageurl": "https://example.com/image.jpg",
+        "alt": "People in a classroom",
+        "title": "Courses for everybody",
+        "description": "Enrol now",
+        "hastext": true,
+        "url": "https://example.com",
+        "haslink": true,
+        "showcaption": true,
+        "textonly": false
+    }
+}}
+<div id="{{uniqid}}-slide-{{index}}" class="slxdslider-slide{{#active}} is-active{{/active}}{{#textonly}} slxdslider-textonly{{/textonly}}"
+    role="group" aria-roledescription="{{#str}} slide, block_slxdslider {{/str}}" aria-label="{{label}}"
+    data-region="slide" data-index="{{index}}"{{^active}} aria-hidden="true" inert{{/active}}>
+    {{#haslink}}<a class="slxdslider-link" href="{{url}}">{{/haslink}}
+    {{^haslink}}<div class="slxdslider-content">{{/haslink}}
+        {{#hasimage}}
+            <img class="slxdslider-image" src="{{imageurl}}" alt="{{alt}}"{{^active}} loading="lazy"{{/active}}>
+        {{/hasimage}}
+        {{#hastext}}
+            <div class="slxdslider-caption{{^showcaption}} visually-hidden{{/showcaption}}">
+                {{#title}}<p class="slxdslider-title">{{{title}}}</p>{{/title}}
+                {{#description}}<p class="slxdslider-description">{{{description}}}</p>{{/description}}
+            </div>
+        {{/hastext}}
+    {{#haslink}}</a>{{/haslink}}
+    {{^haslink}}</div>{{/haslink}}
+</div>

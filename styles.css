@@ -1,0 +1,287 @@
+/**
+ * Styles of block_slxdslider.
+ *
+ * Themes customise the slider with these CSS custom properties (set them on :root, on the block or on .slxdslider):
+ *   --slxdslider-accent              Accent colour: active indicator and background of slides without image.
+ *   --slxdslider-caption-bg          Background of the caption bar (keep enough contrast with the caption colour).
+ *   --slxdslider-caption-color       Text colour of the caption bar.
+ *   --slxdslider-control-bg          Background of the arrows and of the pause button.
+ *   --slxdslider-control-color       Icon colour of the arrows and of the pause button.
+ *   --slxdslider-dot-color           Colour of the inactive indicators.
+ *   --slxdslider-focus-color         Inner ring of the focus indicator.
+ *   --slxdslider-focus-shadow        Outer ring of the focus indicator.
+ *   --slxdslider-peek-width          Width of the central slide in the "with neighbouring slides" mode.
+ *   --slxdslider-gap                 Space between slides.
+ *   --slxdslider-neighbour-opacity   Opacity of the neighbouring slides.
+ *   --slxdslider-duration            Duration of the transition between slides.
+ *   --slxdslider-radius              Corner radius of the slides.
+ * The size comes from the block settings as --slxdslider-ratio or --slxdslider-height.
+ */
+
+.block_slxdslider .card-body {
+    padding: 0;
+}
+
+.block_slxdslider .card-body > .card-title {
+    padding: 1rem 1rem 0;
+}
+
+.slxdslider {
+    --slxdslider-slide-width-internal: 100%;
+    position: relative;
+    width: 100%;
+}
+
+.slxdslider-peek {
+    --slxdslider-slide-width-internal: var(--slxdslider-peek-width, 76%);
+}
+
+.slxdslider-stage {
+    position: relative;
+}
+
+.slxdslider-viewport {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: var(--slxdslider-ratio, 16 / 9);
+}
+
+.slxdslider-fixedheight .slxdslider-viewport {
+    aspect-ratio: auto;
+    height: var(--slxdslider-height, 400px);
+}
+
+.slxdslider-slides {
+    position: absolute;
+    inset: 0;
+}
+
+.slxdslider-slide {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc((100% - var(--slxdslider-slide-width-internal)) / 2);
+    width: var(--slxdslider-slide-width-internal);
+    overflow: hidden;
+    border-radius: var(--slxdslider-radius, 0);
+    background-color: #000;
+    visibility: hidden;
+    transform: translateX(calc(var(--slxdslider-pos, 0) * (100% + var(--slxdslider-gap, 0px))));
+    transition:
+        transform var(--slxdslider-duration, 0.5s) ease,
+        opacity var(--slxdslider-duration, 0.5s) ease,
+        visibility 0s linear var(--slxdslider-duration, 0.5s);
+}
+
+.slxdslider-slide.is-active,
+.slxdslider.is-ready .slxdslider-slide.is-neighbour {
+    visibility: visible;
+    transition:
+        transform var(--slxdslider-duration, 0.5s) ease,
+        opacity var(--slxdslider-duration, 0.5s) ease,
+        visibility 0s linear 0s;
+}
+
+.slxdslider-peek .slxdslider-slide.is-neighbour {
+    opacity: var(--slxdslider-neighbour-opacity, 0.5);
+}
+
+.slxdslider-slide.no-transition {
+    transition: none;
+}
+
+.slxdslider-link,
+.slxdslider-content {
+    display: block;
+    position: relative;
+    width: 100%;
+    height: 100%;
+    color: inherit;
+    text-decoration: none;
+}
+
+.slxdslider-link:hover .slxdslider-title,
+.slxdslider-link:focus .slxdslider-title {
+    text-decoration: underline;
+}
+
+.slxdslider-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.slxdslider-caption {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 0.5rem 1rem;
+    background-color: var(--slxdslider-caption-bg, rgba(0, 0, 0, 0.78));
+    color: var(--slxdslider-caption-color, #fff);
+    text-align: center;
+}
+
+.slxdslider-title,
+.slxdslider-description {
+    margin: 0;
+}
+
+.slxdslider-title {
+    font-size: 1.25rem;
+    font-weight: 500;
+    line-height: 1.3;
+}
+
+.slxdslider-description {
+    font-size: 1rem;
+}
+
+.slxdslider-textonly {
+    background-color: var(--slxdslider-accent, #0f6cbf);
+}
+
+.slxdslider-textonly .slxdslider-caption {
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 1rem 4rem;
+}
+
+.slxdslider-textonly .slxdslider-title {
+    font-size: 1.75rem;
+}
+
+/* Controls. */
+.slxdslider-control {
+    position: absolute;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background-color: var(--slxdslider-control-bg, rgba(0, 0, 0, 0.6));
+    color: var(--slxdslider-control-color, #fff);
+    cursor: pointer;
+}
+
+.slxdslider-control:hover {
+    background-color: var(--slxdslider-control-bg-hover, rgba(0, 0, 0, 0.8));
+}
+
+.slxdslider-control[hidden] {
+    display: none;
+}
+
+.slxdslider-prev,
+.slxdslider-next {
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.slxdslider-prev {
+    left: max(0.5rem, calc((100% - var(--slxdslider-slide-width-internal)) / 4 - 1.375rem));
+}
+
+.slxdslider-next {
+    right: max(0.5rem, calc((100% - var(--slxdslider-slide-width-internal)) / 4 - 1.375rem));
+}
+
+.slxdslider-pause {
+    top: 0.5rem;
+    right: calc((100% - var(--slxdslider-slide-width-internal)) / 2 + 0.5rem);
+}
+
+.slxdslider-pause .slxdslider-icon-play,
+.slxdslider-pause.is-paused .slxdslider-icon-pause {
+    display: none;
+}
+
+.slxdslider-pause.is-paused .slxdslider-icon-play {
+    display: block;
+}
+
+/* Indicators. */
+.slxdslider-indicators {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.125rem;
+    padding: 0.25rem 0;
+}
+
+.slxdslider-dot {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+}
+
+.slxdslider-dot::before {
+    content: "";
+    display: block;
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: 50%;
+    background-color: var(--slxdslider-dot-color, #6a737b);
+    transition: transform 0.2s ease;
+}
+
+.slxdslider-dot[aria-current="true"]::before {
+    background-color: var(--slxdslider-accent, #0f6cbf);
+    transform: scale(1.4);
+}
+
+/* Visible focus on any background: a light inner ring and a dark outer ring. */
+.slxdslider-control:focus-visible,
+.slxdslider-dot:focus-visible,
+.slxdslider-link:focus-visible {
+    outline: 3px solid var(--slxdslider-focus-color, #fff);
+    outline-offset: 0;
+    box-shadow: 0 0 0 6px var(--slxdslider-focus-shadow, #000);
+}
+
+.slxdslider-link:focus-visible {
+    outline-offset: -6px;
+    box-shadow: inset 0 0 0 6px var(--slxdslider-focus-shadow, #000);
+}
+
+.slxdslider-empty {
+    margin: 0;
+    padding: 1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .slxdslider-slide,
+    .slxdslider-slide.is-active,
+    .slxdslider.is-ready .slxdslider-slide.is-neighbour,
+    .slxdslider-dot::before {
+        transition: none;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .slxdslider-peek {
+        --slxdslider-slide-width-internal: var(--slxdslider-peek-width-small, 86%);
+    }
+
+    .slxdslider-title {
+        font-size: 1rem;
+    }
+
+    .slxdslider-description {
+        font-size: 0.875rem;
+    }
+}
