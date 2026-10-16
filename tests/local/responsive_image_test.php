@@ -141,10 +141,14 @@ final class responsive_image_test extends \advanced_testcase {
         $record = ['contextid' => \context_system::instance()->id, 'component' => 'block_slxdslider', 'filearea' => 'test',
             'itemid' => 0, 'filepath' => '/'];
         $text = $fs->create_file_from_string($record + ['filename' => 'fake.jpg'], 'not an image');
-        $svg = $fs->create_file_from_string($record + ['filename' => 'image.svg'],
-            '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"></svg>');
-        $gif = $fs->create_file_from_string($record + ['filename' => 'image.gif'],
-            base64_decode('R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw=='));
+        $svg = $fs->create_file_from_string(
+            $record + ['filename' => 'image.svg'],
+            '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"></svg>'
+        );
+        $gif = $fs->create_file_from_string(
+            $record + ['filename' => 'image.gif'],
+            base64_decode('R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==')
+        );
 
         foreach ([$text, $svg, $gif] as $file) {
             $this->assertNull($this->get_generator()->get_image_data($file), $file->get_filename());
@@ -174,7 +178,7 @@ final class responsive_image_test extends \advanced_testcase {
         $this->assertLessThan($source->get_filesize(), $variant->get_filesize());
 
         // The second request reuses it.
-        $this->assertSame($variant->get_id(), $generator->get_variant($source, 1, '', 800)->get_id());
+        $this->assertSame((int) $variant->get_id(), (int) $generator->get_variant($source, 1, '', 800)->get_id());
 
         // Widths that are not those of the variants are refused (never wider than the original).
         $this->assertNull($generator->get_variant($source, 1, '', 801));
