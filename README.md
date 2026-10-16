@@ -1,6 +1,6 @@
 # block_slxdslider — Carrusel accesible
 
-Bloque de Moodle (5.3, versión alfa 0.1.0) de Studio LXD que muestra un carrusel (*slider*) de diapositivas con
+Bloque de Moodle (5.3, versión alfa 0.2.0) de Studio LXD que muestra un carrusel (*slider*) de diapositivas con
 **imagen, título, descripción y enlace**, todos opcionales. Es genérico: no contiene datos de ninguna organización; los
 colores y el aspecto los pone el tema mediante propiedades personalizadas de CSS o sobrescribiendo las plantillas.
 
@@ -29,6 +29,26 @@ colores y el aspecto los pone el tema mediante propiedades personalizadas de CSS
 - **No se puede añadir en el área personal (Dashboard)**: allí cualquier usuario podría subir imágenes a un bloque de su
   contexto de usuario, que pasarían a ser datos personales; así el plugin no guarda datos personales y su proveedor de
   privacidad es `null_provider`. Por eso no existe la capacidad `block/slxdslider:myaddinstance`.
+
+## Imágenes adaptables (rendimiento)
+
+- Cada imagen se sirve con **variantes reducidas** de 480, 800, 1200 y 1600 px de ancho (nunca más anchas que el
+  original: si este mide menos de 1600 px, la última variante es el propio ancho del original), en **WebP** si la
+  extensión GD de PHP lo admite (`imagewebp`) y, si no, en JPEG; calidad 80. Sin dependencias externas.
+- Se generan **al pedirlas por primera vez** y se guardan en el almacén de ficheros, área `slidevariants` del contexto del
+  bloque: `itemid` = número de diapositiva, ruta `/{ancho}/` y nombre `{contenthash del original}.webp`. Las
+  siguientes peticiones salen de ahí (no se regeneran). Se sirven por el `pluginfile` del bloque con las mismas reglas de
+  acceso que las imágenes originales y caché del navegador de un año (`immutable`): la URL lleva el hash del original.
+- **Invalidación**: al cambiar la imagen de una diapositiva cambia su hash, así que cambia la URL; la variante nueva
+  sustituye a la antigua del mismo ancho al generarse. Al guardar la configuración se borran las variantes de las
+  diapositivas que ya no existen, y al borrar el bloque, todas. Las variantes no viajan en las copias de seguridad (se
+  regeneran).
+- Las plantillas llevan `srcset`, `sizes` (100vw en el modo simple; 86vw/76vw con vecinas; con altura fija, al menos el
+  ancho que cubre esa altura), `width`/`height` del original para reservar el espacio, `fetchpriority="high"` en la
+  primera diapositiva (sin carga diferida) y `loading="lazy"` + `decoding="async"` en las demás. El texto alternativo no
+  cambia. Las imágenes que no se pueden reducir (SVG, GIF, más de 40 megapíxeles) se sirven tal cual.
+- La clase `block_slxdslider\local\responsive_image` es genérica (componente y área de variantes en el constructor) y
+  puede reutilizarse para otras imágenes del bloque.
 
 ## Accesibilidad (WCAG 2.1 AA)
 
@@ -102,18 +122,19 @@ mantiene la proporción mientras es estrecho y deja de crecer en altura al alcan
 ## Copia de seguridad y privacidad
 
 - La configuración viaja en `configdata` y las imágenes en el área `slides`, que se incluye en copias de seguridad y
-  restauraciones (y al duplicar el bloque).
+  restauraciones (y al duplicar el bloque). Las variantes adaptables (`slidevariants`) no se copian: se regeneran.
 - Privacidad: `null_provider`; el bloque solo guarda configuración e imágenes subidas por quien edita.
 
 ## Requisitos e instalación
 
-- Moodle 5.3 (`$plugin->requires = 2026100200`, `$plugin->supported = [503, 503]`). Sin dependencias.
+- Moodle 5.3 (`$plugin->requires = 2026100500`, `$plugin->supported = [503, 503]`). Sin dependencias.
 - Copiar la carpeta a `public/blocks/slxdslider` y ejecutar `admin/cli/upgrade.php`.
 
 ## Desarrollo
 
 - JavaScript en `amd/src/slider.js`; compilar con `grunt amd --root=public/blocks/slxdslider`.
-- Tests: PHPUnit (`tests/slider_test.php`, `tests/privacy/provider_test.php`) y Behat (`tests/behat/slider.feature`).
+- Tests: PHPUnit (`tests/slider_test.php`, `tests/local/responsive_image_test.php`, `tests/privacy/provider_test.php`) y
+  Behat (`tests/behat/slider.feature`).
 
 ## Licencia
 

@@ -18,6 +18,8 @@
     @template block_slxdslider/slide
 
     One slide of the slider. The slides that are not current are hidden from assistive technologies and inert.
+    The image has responsive variants (srcset) when it can be resized; the first one has a high fetch priority and
+    the rest are loaded lazily.
 
     Context variables required for this template:
     * uniqid - Unique id of the slider (from the parent context).
@@ -25,7 +27,11 @@
     * label - "X of N" label.
     * active - Whether this is the current slide.
     * hasimage - Whether the slide has an image.
-    * imageurl - URL of the image.
+    * imageurl - URL of the image (its 800px variant when there are responsive variants).
+    * srcset - Responsive variants ("url 480w, url 800w, ..."), empty if there are none.
+    * sizes - Width of the slide in the viewport, for srcset.
+    * imagewidth - Width of the original image (0 if unknown), to reserve its space before it loads.
+    * imageheight - Height of the original image (0 if unknown).
     * alt - Alternative text of the image (empty if decorative).
     * title - Formatted title (HTML-safe).
     * description - Formatted description (HTML-safe).
@@ -42,7 +48,11 @@
         "label": "1 of 3",
         "active": true,
         "hasimage": true,
-        "imageurl": "https://example.com/image.jpg",
+        "imageurl": "https://example.com/pluginfile.php/5/block_slxdslider/slidevariants/0/800/hash.webp",
+        "srcset": "https://example.com/pluginfile.php/5/block_slxdslider/slidevariants/0/480/hash.webp 480w, https://example.com/pluginfile.php/5/block_slxdslider/slidevariants/0/800/hash.webp 800w",
+        "sizes": "100vw",
+        "imagewidth": 1600,
+        "imageheight": 900,
         "alt": "People in a classroom",
         "title": "Courses for everybody",
         "description": "Enrol now",
@@ -59,7 +69,8 @@
     {{#haslink}}<a class="slxdslider-link" href="{{url}}">{{/haslink}}
     {{^haslink}}<div class="slxdslider-content">{{/haslink}}
         {{#hasimage}}
-            <img class="slxdslider-image" src="{{imageurl}}" alt="{{alt}}"{{^active}} loading="lazy"{{/active}}>
+            {{! The first slide is the largest element of the page when it loads: it is fetched first and never lazily. }}
+            <img class="slxdslider-image" src="{{imageurl}}" alt="{{alt}}"{{#srcset}} srcset="{{srcset}}" sizes="{{sizes}}"{{/srcset}}{{#imagewidth}} width="{{imagewidth}}" height="{{imageheight}}"{{/imagewidth}}{{#active}} fetchpriority="high"{{/active}}{{^active}} loading="lazy" decoding="async"{{/active}}>
         {{/hasimage}}
         {{#hastext}}
             <div class="slxdslider-caption{{^showcaption}} visually-hidden{{/showcaption}}">

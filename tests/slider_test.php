@@ -221,7 +221,15 @@ final class slider_test extends \advanced_testcase {
         $this->assertSame('1 of 2', $first['label']);
         $this->assertTrue($first['active']);
         $this->assertTrue($first['hasimage']);
-        $this->assertStringContainsString('/block_slxdslider/slides/0/', $first['imageurl']);
+        // The fixture is 320px wide: a single responsive variant, as wide as the original.
+        $hash = sha1_file(__DIR__ . '/fixtures/slide.png');
+        $ext = local\responsive_image::get_extension();
+        $this->assertStringContainsString('/block_slxdslider/slidevariants/0/320/' . $hash . '.' . $ext, $first['imageurl']);
+        $this->assertStringEndsWith(' 320w', $first['srcset']);
+        $this->assertSame('(max-width: 575.98px) 86vw, 76vw', $first['sizes']);
+        $this->assertSame(320, $first['imagewidth']);
+        $this->assertSame(180, $first['imageheight']);
+        $this->assertSame('', $second['srcset']);
         $this->assertSame('Alt', $first['alt']);
         $this->assertTrue($first['haslink']);
         $this->assertFalse($first['showcaption']);
@@ -245,6 +253,87 @@ final class slider_test extends \advanced_testcase {
         // Rendering through the renderer uses the templates.
         $html = $PAGE->get_renderer('block_slxdslider')->render(new slider($config, $context));
         $this->assertStringContainsString('aria-roledescription="carousel"', $html);
+    }
+
+    /**
+     * The "sizes" attribute follows the display mode and, with a fixed height, the ratio of the image.
+     */
+    public function test_get_image_sizes(): void {
+        $settings = slides::get_settings((object) ['displaymode' => slides::MODE_SIMPLE]);
+        $this->assertSame('100vw', slides::get_image_sizes($settings, 1600, 900));
+
+        $settings = slides::get_settings((object) ['displaymode' => slides::MODE_PEEK]);
+        $this->assertSame('(max-width: 575.98px) 86vw, 76vw', slides::get_image_sizes($settings, 1600, 900));
+
+        $settings = slides::get_settings((object) ['aspectratio' => slides::SIZE_HEIGHT, 'height' => 450]);
+        $this->assertSame('max(100vw, 800px)', slides::get_image_sizes($settings, 1600, 900));
+    }
+
+    /**
+     * The first image has a high fetch priority; the rest are lazy. All of them keep their alternative text.
+     */
+    public function test_slide_images_markup(): void {
+        global $PAGE;
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $slide = fn($alt) => (object) ['title' => '', 'description' => '', 'url' => '', 'alt' => $alt, 'decorative' => 0];
+        $config = (object) ['displaymode' => slides::MODE_SIMPLE, 'slides' => [$slide('First'), $slide('Second')]];
+        $context = $this->create_block($config);
+        foreach ([0, 1] as $index) {
+            get_file_storage()->create_file_from_pathname(
+                ['contextid' => $context->id, 'component' => 'block_slxdslider',
+                'filearea' => slides::FILEAREA, 'itemid' => $index, 'filepath' => '/', 'filename' => 'slide.png'],
+                __DIR__ . '/fixtures/slide.png'
+            );
+        }
+
+        $html = $PAGE->get_renderer('block_slxdslider')->render(new slider($config, $context));
+
+        preg_match_all('#<img class="slxdslider-image"[^>]*>#', $html, $matches);
+        $this->assertCount(2, $matches[0]);
+        [$first, $second] = $matches[0];
+        $this->assertStringContainsString('alt="First"', $first);
+        $this->assertStringContainsString('sizes="100vw"', $first);
+        $this->assertStringContainsString('width="320" height="180"', $first);
+        $this->assertStringContainsString('fetchpriority="high"', $first);
+        $this->assertStringNotContainsString('loading=', $first);
+        $this->assertStringContainsString('alt="Second"', $second);
+        $this->assertStringContainsString('/slidevariants/1/320/', $second);
+        $this->assertStringContainsString('loading="lazy" decoding="async"', $second);
+        $this->assertStringNotContainsString('fetchpriority', $second);
+    }
+
+    /**
+     * Saving the form deletes the variants of the slides that no longer exist.
+     */
+    public function test_save_from_form_deletes_old_variants(): void {
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $context = $this->create_block();
+        $fs = get_file_storage();
+        $generator = slides::get_responsive_image();
+        foreach ([0, 1] as $index) {
+            $source = $fs->create_file_from_pathname(
+                ['contextid' => $context->id, 'component' => 'block_slxdslider',
+                'filearea' => slides::FILEAREA, 'itemid' => $index, 'filepath' => '/', 'filename' => 'slide.png'],
+                __DIR__ . '/fixtures/slide.png'
+            );
+            $this->assertNotNull($generator->get_variant($source, $index, '', 320));
+        }
+
+        $data = (object) [
+            'slidecount' => 1,
+            'slidetitle' => [0 => 'Only one'],
+            'slidedescription' => [0 => ''],
+            'slideurl' => [0 => ''],
+            'slidealt' => [0 => ''],
+            'slideposition' => [0 => 0],
+            'slideimage' => [0 => 0],
+        ];
+        slides::save_from_form($data, $context);
+
+        $this->assertTrue($fs->is_area_empty($context->id, 'block_slxdslider', slides::VARIANTSAREA, 1));
+        $this->assertTrue($fs->is_area_empty($context->id, 'block_slxdslider', slides::FILEAREA, 1));
     }
 
     /**

@@ -23,10 +23,13 @@
  */
 
 /**
- * Serve the slide images.
+ * Serve the slide images and their responsive variants.
  *
  * URLs have the form /{contextid}/block_slxdslider/slides/{itemid}/{fileid}/{filename}; the file id only busts
- * browser caches when slides are reordered or replaced.
+ * browser caches when slides are reordered or replaced. The variants have the form
+ * /{contextid}/block_slxdslider/slidevariants/{itemid}/{width}/{contenthash}.{webp|jpg} (see
+ * \block_slxdslider\local\responsive_image): they are generated when first requested and cached by browsers for
+ * a long time, with the same access rules as the slide images.
  *
  * @param stdClass $course Course object.
  * @param stdClass $birecord Block instance record.
@@ -40,7 +43,8 @@
 function block_slxdslider_pluginfile($course, $birecord, $context, $filearea, $args, $forcedownload, array $options = []) {
     global $CFG;
 
-    if ($context->contextlevel != CONTEXT_BLOCK || $filearea !== \block_slxdslider\slides::FILEAREA || count($args) < 3) {
+    $areas = [\block_slxdslider\slides::FILEAREA, \block_slxdslider\slides::VARIANTSAREA];
+    if ($context->contextlevel != CONTEXT_BLOCK || !in_array($filearea, $areas, true) || count($args) < 3) {
         return false;
     }
 
@@ -48,6 +52,15 @@ function block_slxdslider_pluginfile($course, $birecord, $context, $filearea, $a
         require_course_login($course);
     } else if ($CFG->forcelogin) {
         require_login();
+    }
+
+    if ($filearea === \block_slxdslider\slides::VARIANTSAREA) {
+        $request = \block_slxdslider\local\responsive_image::parse_request($args);
+        $source = $request ? \block_slxdslider\slides::get_image_file($context, $request['itemid']) : null;
+        if ($source && $request['subdir'] === '') {
+            \block_slxdslider\slides::get_responsive_image()->send($source, $request, $options);
+        }
+        return false;
     }
 
     $itemid = (int) array_shift($args);

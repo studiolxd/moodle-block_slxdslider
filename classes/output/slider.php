@@ -84,8 +84,11 @@ class slider implements named_templatable, renderable {
         $multiple = $total > 1;
 
         $slides = [];
+        $responsive = slides::get_responsive_image();
         foreach ($settings->slides as $index => $slide) {
-            $imageurl = slides::get_image_url($this->context, $index);
+            $imagefile = slides::get_image_file($this->context, $index);
+            $imageurl = $imagefile ? slides::get_image_url($this->context, $index) : null;
+            $image = $imagefile ? $responsive->get_image_data($imagefile, $index) : null;
             $title = $slide->title !== '' ? format_string($slide->title, true, ['context' => $this->context]) : '';
             $description = $slide->description !== ''
                 ? format_string($slide->description, true, ['context' => $this->context]) : '';
@@ -95,7 +98,11 @@ class slider implements named_templatable, renderable {
                 'label' => get_string('slidexofn', 'block_slxdslider', ['number' => $index + 1, 'total' => $total]),
                 'active' => $index === 0,
                 'hasimage' => $imageurl !== null,
-                'imageurl' => $imageurl ? $imageurl->out(false) : '',
+                'imageurl' => $image['src'] ?? ($imageurl ? $imageurl->out(false) : ''),
+                'srcset' => $image['srcset'] ?? '',
+                'sizes' => $image ? slides::get_image_sizes($settings, $image['width'], $image['height']) : '',
+                'imagewidth' => $image['width'] ?? 0,
+                'imageheight' => $image['height'] ?? 0,
                 'alt' => ($imageurl && !$slide->decorative) ? $slide->alt : '',
                 'title' => $title,
                 'description' => $description,

@@ -32,6 +32,9 @@ class slides {
     /** @var string File area holding one image per slide (itemid = slide index). */
     const FILEAREA = 'slides';
 
+    /** @var string File area holding the responsive variants of the slide images (itemid = slide index). */
+    const VARIANTSAREA = 'slidevariants';
+
     /** @var string Simple display mode: one slide at a time. */
     const MODE_SIMPLE = 'simple';
 
@@ -180,10 +183,13 @@ class slides {
             }
             $config->slides[] = $item['slide'];
         }
-        // Remove the images of slides that no longer exist.
-        foreach ($fs->get_area_files($context->id, 'block_slxdslider', self::FILEAREA, false, 'itemid', false) as $file) {
-            if ($file->get_itemid() >= count($config->slides)) {
-                $file->delete();
+        // Remove the images (and their variants) of slides that no longer exist. The variants of the other slides
+        // are replaced when they are requested again, because their file names are the content hash of the image.
+        foreach ([self::FILEAREA, self::VARIANTSAREA] as $filearea) {
+            foreach ($fs->get_area_files($context->id, 'block_slxdslider', $filearea, false, 'itemid', false) as $file) {
+                if ($file->get_itemid() >= count($config->slides)) {
+                    $file->delete();
+                }
             }
         }
         return $config;
@@ -209,8 +215,7 @@ class slides {
      * @return moodle_url|null
      */
     public static function get_image_url(context $context, int $index): ?moodle_url {
-        $files = get_file_storage()->get_area_files($context->id, 'block_slxdslider', self::FILEAREA, $index, 'id DESC', false);
-        $file = reset($files);
+        $file = self::get_image_file($context, $index);
         if (!$file) {
             return null;
         }
@@ -222,5 +227,53 @@ class slides {
             '/' . $file->get_id() . $file->get_filepath(),
             $file->get_filename()
         );
+    }
+
+    /**
+     * Image file of a slide, if any.
+     *
+     * @param context $context Block context.
+     * @param int $index Slide index.
+     * @return \stored_file|null
+     */
+    public static function get_image_file(context $context, int $index): ?\stored_file {
+        $files = get_file_storage()->get_area_files($context->id, 'block_slxdslider', self::FILEAREA, $index, 'id DESC', false);
+        return reset($files) ?: null;
+    }
+
+    /**
+     * Generator of the responsive variants of the slide images.
+     *
+     * @return local\responsive_image
+     */
+    public static function get_responsive_image(): local\responsive_image {
+        return new local\responsive_image('block_slxdslider', self::VARIANTSAREA);
+    }
+
+    /**
+     * Value of the "sizes" attribute of the slide images: the width of a slide in the viewport, assuming that the
+     * slider spans the whole viewport (an upper bound in narrower regions).
+     *
+     * In the "with neighbouring slides" mode the slide is 86% wide on phones and 76% from 576px (styles.css).
+     * With a fixed height, the image covers the slide, so it is at least as wide as that height times its ratio.
+     *
+     * @param stdClass $settings Settings (see get_settings()).
+     * @param int $width Width of the image.
+     * @param int $height Height of the image.
+     * @return string
+     */
+    public static function get_image_sizes(stdClass $settings, int $width, int $height): string {
+        $sizes = $settings->displaymode === self::MODE_PEEK
+            ? ['(max-width: 575.98px)' => '86vw', '' => '76vw']
+            : ['' => '100vw'];
+        if ($settings->aspectratio === self::SIZE_HEIGHT && $width > 0 && $height > 0) {
+            $minwidth = (int) ceil($settings->height * $width / $height);
+            $sizes = array_map(fn($size) => "max({$size}, {$minwidth}px)", $sizes);
+        }
+        $parts = [];
+        foreach ($sizes as $media => $size) {
+            $parts[] = trim($media . ' ' . $size);
+        }
+        return implode(', ', $parts);
     }
 }
