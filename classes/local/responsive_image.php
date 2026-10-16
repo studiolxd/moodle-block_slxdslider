@@ -289,8 +289,10 @@ class responsive_image {
             return null;
         }
         // Older variants of the same key and width belong to a previous version of the original.
-        foreach ($fs->get_directory_files($record['contextid'], $record['component'], $record['filearea'],
-                $record['itemid'], $record['filepath'], false, false) as $old) {
+        [$contextid, $component, $filearea, $itemid, $filepath] = [$record['contextid'], $record['component'],
+            $record['filearea'], $record['itemid'], $record['filepath']];
+        $olds = $fs->get_directory_files($contextid, $component, $filearea, $itemid, $filepath, false, false);
+        foreach ($olds as $old) {
             $old->delete();
         }
         try {
