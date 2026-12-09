@@ -1,6 +1,6 @@
 # block_slxdslider — Carrusel accesible
 
-Bloque de Moodle (5.3, versión alfa 0.2.0) de Studio LXD que muestra un carrusel (*slider*) de diapositivas con
+Bloque de Moodle (4.5 a 5.3, versión alfa 0.3.0) de Studio LXD que muestra un carrusel (*slider*) de diapositivas con
 **imagen, título, descripción y enlace**, todos opcionales. Es genérico: no contiene datos de ninguna organización; los
 colores y el aspecto los pone el tema mediante propiedades personalizadas de CSS o sobrescribiendo las plantillas.
 
@@ -127,8 +127,8 @@ mantiene la proporción mientras es estrecho y deja de crecer en altura al alcan
 
 ## Requisitos e instalación
 
-- Moodle 5.3 (`$plugin->requires = 2026100500`, `$plugin->supported = [503, 503]`). Sin dependencias.
-- Copiar la carpeta a `public/blocks/slxdslider` y ejecutar `admin/cli/upgrade.php`.
+- Moodle 4.5 a 5.3 (`requires = 2024100700`, `supported = [405, 503]`). Sin dependencias.
+- Copiar la carpeta a `blocks/slxdslider` (en Moodle 5.1 o superior, `public/blocks/slxdslider`) y ejecutar `admin/cli/upgrade.php`.
 
 ## Desarrollo
 

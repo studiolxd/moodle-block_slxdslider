@@ -73,7 +73,7 @@
             <img class="slxdslider-image" src="{{imageurl}}" alt="{{alt}}"{{#srcset}} srcset="{{srcset}}" sizes="{{sizes}}"{{/srcset}}{{#imagewidth}} width="{{imagewidth}}" height="{{imageheight}}"{{/imagewidth}}{{#active}} fetchpriority="high"{{/active}}{{^active}} loading="lazy" decoding="async"{{/active}}>
         {{/hasimage}}
         {{#hastext}}
-            <div class="slxdslider-caption{{^showcaption}} visually-hidden{{/showcaption}}">
+            <div class="slxdslider-caption{{^showcaption}} visually-hidden sr-only{{/showcaption}}">
                 {{#title}}<p class="slxdslider-title">{{{title}}}</p>{{/title}}
                 {{#description}}<p class="slxdslider-description">{{{description}}}</p>{{/description}}
             </div>
