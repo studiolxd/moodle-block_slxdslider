@@ -34,7 +34,7 @@ colores y el aspecto los pone el tema mediante propiedades personalizadas de CSS
 
 - Cada imagen se sirve con **variantes reducidas** de 480, 800, 1200 y 1600 px de ancho (nunca más anchas que el
   original: si este mide menos de 1600 px, la última variante es el propio ancho del original), en **WebP** si la
-  extensión GD de PHP lo admite (`imagewebp`) y, si no, en JPEG; calidad 80. Sin dependencias externas.
+  extensión GD de PHP lo admite (`imagewebp`) y Moodle conoce el tipo WebP (desde la 5.0) y, si no, en JPEG; calidad 80. Sin dependencias externas.
 - Se generan **al pedirlas por primera vez** y se guardan en el almacén de ficheros, área `slidevariants` del contexto del
   bloque: `itemid` = número de diapositiva, ruta `/{ancho}/` y nombre `{contenthash del original}.webp`. Las
   siguientes peticiones salen de ahí (no se regeneran). Se sirven por el `pluginfile` del bloque con las mismas reglas de

@@ -19,6 +19,7 @@ namespace block_slxdslider\local;
 use PHPUnit\Framework\Attributes\CoversClass;
 use stored_file;
 
+#[CoversClass(responsive_image::class)]
 /**
  * Tests of the responsive variants of the images.
  *
@@ -28,7 +29,6 @@ use stored_file;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @covers     \block_slxdslider\local\responsive_image
  */
-#[CoversClass(responsive_image::class)]
 final class responsive_image_test extends \advanced_testcase {
     /**
      * Stores a generated image in the system context.

@@ -22,6 +22,9 @@ use context_user;
 use PHPUnit\Framework\Attributes\CoversClass;
 use stdClass;
 
+#[CoversClass(slides::class)]
+#[CoversClass(slider::class)]
+#[CoversClass(\block_slxdslider::class)]
 /**
  * Tests of the configuration helpers and of the slider renderable.
  *
@@ -33,9 +36,6 @@ use stdClass;
  * @covers     \block_slxdslider\output\slider
  * @covers     \block_slxdslider
  */
-#[CoversClass(slides::class)]
-#[CoversClass(slider::class)]
-#[CoversClass(\block_slxdslider::class)]
 final class slider_test extends \advanced_testcase {
     /**
      * Create a slider block in a new course.

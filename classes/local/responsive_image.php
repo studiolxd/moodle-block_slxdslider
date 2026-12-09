@@ -69,12 +69,15 @@ class responsive_image {
     }
 
     /**
-     * Whether GD can write WebP images.
+     * Whether WebP variants can be made and served: GD must write WebP and Moodle must know its MIME type.
+     *
+     * Moodle 4.5 has no WebP file type (added in 5.0): there, a WebP variant would be served as document/unknown.
      *
      * @return bool
      */
     public static function supports_webp(): bool {
-        return function_exists('imagewebp') && function_exists('gd_info') && !empty(gd_info()['WebP Support']);
+        return function_exists('imagewebp') && function_exists('gd_info') && !empty(gd_info()['WebP Support'])
+            && mimeinfo('type', 'variant.webp') === 'image/webp';
     }
 
     /**
