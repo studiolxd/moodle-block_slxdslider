@@ -1,141 +1,147 @@
-# block_slxdslider — Carrusel accesible
+# block_slxdslider — Accessible slider
 
-Bloque de Moodle (4.5 a 5.3, versión alfa 0.3.0) de Studio LXD que muestra un carrusel (*slider*) de diapositivas con
-**imagen, título, descripción y enlace**, todos opcionales. Es genérico: no contiene datos de ninguna organización; los
-colores y el aspecto los pone el tema mediante propiedades personalizadas de CSS o sobrescribiendo las plantillas.
+Español: [README.es.md](README.es.md)
 
-## Qué hace
+Moodle block (4.5 to 5.3, alpha version 0.3.0) by Studio LXD that shows a slider (carousel) of slides with an
+**image, title, description and link**, all optional. It is generic: it contains no data from any organisation; colours
+and look come from the theme, through CSS custom properties or by overriding the templates.
 
-- **Bloque multiinstancia**: se pueden poner varios carruseles en la misma página.
-- **De 1 a n diapositivas** por bloque, cada una con imagen (una por diapositiva, en el área de ficheros `slides` del
-  bloque), texto alternativo, título, descripción y enlace. En la configuración del bloque se **añaden** («Añadir otra
-  diapositiva»), se **quitan** («Quitar esta diapositiva») y se **reordenan** (campo «Posición»: al guardar se ordenan
-  por ese número). Las diapositivas vacías se descartan al guardar.
-- **Opciones de cada instancia**:
-  - **Paso automático** sí/no y **segundos por diapositiva** (por defecto: sí, 6 s; entre 3 y 30).
-  - **Modo de visualización**: *simple* (una diapositiva a todo el ancho) o *con vecinas* (la diapositiva actual en el
-    centro y la anterior y la siguiente asomando a los lados, atenuadas).
-  - **Mostrar pie de foto**: título y descripción en una barra sobre la parte inferior de la imagen. Las diapositivas
-    sin imagen muestran siempre su texto sobre el color de acento. Si se oculta el pie, el texto queda disponible para
-    lectores de pantalla.
-  - **Tamaño**: proporción 16:9 (por defecto), 21:9, 3:1, 4:3 o 1:1, o una altura fija en píxeles.
-  - **Altura máxima** (solo con proporción): tope en píxeles para que no resulte demasiado alto en pantallas anchas;
-    0 (por defecto) sin límite.
-  - **Título del bloque** opcional; si está vacío, el bloque se muestra sin cabecera.
-- **Controles**: flechas anterior/siguiente, puntos (indicadores) y botón de pausar/reanudar, visible solo cuando hay
-  paso automático. Con una sola diapositiva no se muestran controles.
-- **Dónde se puede añadir**: portada (`site-index`) y cursos (`course-view-*`). Ocupa todo el ancho de la región en la
-  que se coloque (en la portada, el tema puede ofrecer una región a todo el ancho de la ventana).
-- **No se puede añadir en el área personal (Dashboard)**: allí cualquier usuario podría subir imágenes a un bloque de su
-  contexto de usuario, que pasarían a ser datos personales; así el plugin no guarda datos personales y su proveedor de
-  privacidad es `null_provider`. Por eso no existe la capacidad `block/slxdslider:myaddinstance`.
+## What it does
 
-## Imágenes adaptables (rendimiento)
+- **Multi-instance block**: several sliders can be placed on the same page.
+- **1 to n slides** per block, each with an image (one per slide, in the block's `slides` file area), alternative text,
+  title, description and link. In the block settings, slides are **added** ("Add another slide"), **removed** ("Remove
+  this slide") and **reordered** ("Position" field: they are sorted by that number on saving). Empty slides are
+  discarded on saving.
+- **Options of each instance**:
+  - **Advance automatically** yes/no and **Seconds per slide** (default: yes, 6 s; between 3 and 30).
+  - **Display mode**: *Simple* (one slide across the whole width) or *With neighbouring slides* (the current slide in
+    the centre, with the previous and next ones peeking at the sides, dimmed).
+  - **Show caption**: title and description in a bar over the bottom of the image. Slides without an image always show
+    their text over the accent colour. If the caption is hidden, the text remains available to screen readers.
+  - **Size**: aspect ratio 16:9 (default), 21:9, 3:1, 4:3 or 1:1, or a fixed height in pixels.
+  - **Maximum height (pixels)** (only with an aspect ratio): a cap in pixels so the slider does not get too tall on wide
+    screens; 0 (default) means no limit.
+  - Optional **Block title**; if empty, the block is shown without a header.
+- **Controls**: previous/next arrows, dots (indicators) and a pause/play button, visible only when slides advance
+  automatically. With a single slide no controls are shown.
+- **Where it can be added**: the site home page (`site-index`) and courses (`course-view-*`). It takes the full width
+  of the region it is placed in (on the site home page, the theme may offer a region spanning the full window width).
+- **It cannot be added to the Dashboard**: there, any user could upload images to a block in their user context, and
+  those images would become personal data; this way the plugin stores no personal data and its privacy provider is
+  `null_provider`. That is why there is no `block/slxdslider:myaddinstance` capability.
 
-- Cada imagen se sirve con **variantes reducidas** de 480, 800, 1200 y 1600 px de ancho (nunca más anchas que el
-  original: si este mide menos de 1600 px, la última variante es el propio ancho del original), en **WebP** si la
-  extensión GD de PHP lo admite (`imagewebp`) y Moodle conoce el tipo WebP (desde la 5.0) y, si no, en JPEG; calidad 80. Sin dependencias externas.
-- Se generan **al pedirlas por primera vez** y se guardan en el almacén de ficheros, área `slidevariants` del contexto del
-  bloque: `itemid` = número de diapositiva, ruta `/{ancho}/` y nombre `{contenthash del original}.webp`. Las
-  siguientes peticiones salen de ahí (no se regeneran). Se sirven por el `pluginfile` del bloque con las mismas reglas de
-  acceso que las imágenes originales y caché del navegador de un año (`immutable`): la URL lleva el hash del original.
-- **Invalidación**: al cambiar la imagen de una diapositiva cambia su hash, así que cambia la URL; la variante nueva
-  sustituye a la antigua del mismo ancho al generarse. Al guardar la configuración se borran las variantes de las
-  diapositivas que ya no existen, y al borrar el bloque, todas. Las variantes no viajan en las copias de seguridad (se
-  regeneran).
-- Las plantillas llevan `srcset`, `sizes` (100vw en el modo simple; 86vw/76vw con vecinas; con altura fija, al menos el
-  ancho que cubre esa altura), `width`/`height` del original para reservar el espacio, `fetchpriority="high"` en la
-  primera diapositiva (sin carga diferida) y `loading="lazy"` + `decoding="async"` en las demás. El texto alternativo no
-  cambia. Las imágenes que no se pueden reducir (SVG, GIF, más de 40 megapíxeles) se sirven tal cual.
-- La clase `block_slxdslider\local\responsive_image` es genérica (componente y área de variantes en el constructor) y
-  puede reutilizarse para otras imágenes del bloque.
+## Responsive images (performance)
 
-## Accesibilidad (WCAG 2.1 AA)
+- Each image is served with **downscaled variants** 480, 800, 1200 and 1600 px wide (never wider than the original: if
+  it is less than 1600 px wide, the last variant is the original's own width), in **WebP** if PHP's GD extension supports
+  it (`imagewebp`) and Moodle knows the WebP type (from 5.0), otherwise in JPEG; quality 80. No external dependencies.
+- They are generated **the first time they are requested** and stored in the file storage, in the `slidevariants` area
+  of the block context: `itemid` = slide number, path `/{width}/` and name `{contenthash of the original}.webp` (or
+  `.jpg` when served as JPEG). Later requests are served from there (they are not regenerated). They are served through
+  the block's `pluginfile` with the same access rules as the original images and a one-year browser cache
+  (`immutable`): the URL contains the hash of the original.
+- **Invalidation**: changing a slide's image changes its hash, and so its URL; the new variant replaces the old one of
+  the same width when it is generated. Saving the settings deletes the variants of slides that no longer exist, and
+  deleting the block deletes all of them. Variants are not included in backups (they are regenerated).
+- The templates include `srcset`, `sizes` (100vw in Simple mode; 86vw/76vw with neighbouring slides; with a fixed
+  height, at least the width that covers that height), the original's `width`/`height` to reserve the space,
+  `fetchpriority="high"` on the first slide (no lazy loading) and `loading="lazy"` + `decoding="async"` on the others.
+  The alternative text does not change. Images that cannot be downscaled (SVG, GIF, over 40 megapixels) are served as
+  they are.
+- The `block_slxdslider\local\responsive_image` class is generic (component and variants area in the constructor) and
+  can be reused for other images of the block.
 
-Sigue el [patrón de carrusel de WAI-ARIA](https://www.w3.org/WAI/ARIA/apg/patterns/carousel/):
+## Accessibility (WCAG 2.1 AA)
 
-- **Pausa (2.2.2)**: botón para detener y reanudar el paso automático. Además, el paso automático se detiene mientras el
-  puntero o el foco del teclado están dentro del carrusel (salvo que se haya pulsado expresamente «Reanudar»).
-- **`prefers-reduced-motion`**: si el sistema pide reducir el movimiento, no hay paso automático (ni botón de pausa) ni
-  transiciones.
-- **Teclado completo**: todos los controles son botones nativos (Tab, Enter, Espacio); con el foco en el carrusel,
-  ←/→ cambian de diapositiva e Inicio/Fin van a la primera y a la última; desde los puntos, el foco sigue al punto
-  activo. Foco visible con doble anillo (claro y oscuro) sobre cualquier fondo.
-- **Semántica**: región `<section aria-roledescription="carrusel">` con nombre accesible (el título del bloque o
-  «Carrusel»); cada diapositiva es un `role="group"` con `aria-roledescription="diapositiva"` y la etiqueta «X de N»;
-  las diapositivas no visibles llevan `aria-hidden` e `inert` (no se puede tabular a sus enlaces); el punto activo lleva
+It follows the [WAI-ARIA carousel pattern](https://www.w3.org/WAI/ARIA/apg/patterns/carousel/):
+
+- **Pause (2.2.2)**: a button to stop and resume automatic advance ("Stop automatic slide show" / "Start automatic
+  slide show"). In addition, automatic advance stops while the pointer or the keyboard focus is inside the slider
+  (unless the visitor has explicitly pressed the button to resume it).
+- **`prefers-reduced-motion`**: if the system asks for reduced motion, there is no automatic advance (and no pause
+  button) and no transitions.
+- **Full keyboard support**: all controls are native buttons (Tab, Enter, Space); with focus on the slider, ←/→
+  change slide and Home/End go to the first and last slide; from the dots, focus follows the active dot. Visible focus
+  with a double ring (light and dark) on any background.
+- **Semantics**: a `<section aria-roledescription="carousel">` region with an accessible name (the block title or
+  "Slider"); each slide is a `role="group"` with `aria-roledescription="slide"` and the label "X of N"; slides that
+  are not visible have `aria-hidden` and `inert` (their links cannot be tabbed to); the active dot has
   `aria-current="true"`.
-- **Anuncios**: el contenedor de diapositivas es `aria-live="polite"` solo en navegación manual y `off` mientras el
-  paso automático está en marcha.
-- **Texto alternativo obligatorio** si hay imagen, salvo que se marque como **decorativa** (`alt=""`). Un enlace exige
-  título, descripción o imagen con texto alternativo, para que tenga nombre accesible.
-- **Contraste del pie de foto**: fondo sólido o semitransparente oscuro (por defecto `rgba(0, 0, 0, 0.78)` con texto
-  blanco, > 7:1 incluso sobre una imagen blanca). Los controles tienen fondo propio para contrastar sobre la imagen.
+- **Announcements**: the slides container is `aria-live="polite"` only during manual navigation, and `off` while
+  automatic advance is running.
+- **Alternative text required** when there is an image, unless it is marked as **decorative** ("Decorative image (no
+  alternative text needed)", `alt=""`). A link requires a title, a description or an image with alternative text, so
+  that it has an accessible name.
+- **Caption contrast**: solid or semi-transparent dark background (by default `rgba(0, 0, 0, 0.78)` with white text,
+  > 7:1 even over a white image). The controls have their own background to stand out over the image.
 
-## Plantillas sobrescribibles
+## Overridable templates
 
-Toda la salida está en plantillas Mustache (clase de salida `\block_slxdslider\output\slider`, *renderable* y
-*named_templatable*), que el tema puede sobrescribir en `theme/<tema>/templates/block_slxdslider/`:
+All output is in Mustache templates (output class `\block_slxdslider\output\slider`, *renderable* and
+*named_templatable*), which the theme can override in `theme/<theme>/templates/block_slxdslider/`:
 
-| Plantilla | Contenido |
+| Template | Content |
 |---|---|
-| `block_slxdslider/slider` | Contenedor (región del carrusel), escenario e inicialización del módulo AMD. |
-| `block_slxdslider/slide` | Una diapositiva (imagen, pie de foto, enlace). |
-| `block_slxdslider/controls` | Botón de pausa/reanudar y flechas. |
-| `block_slxdslider/indicators` | Puntos (un botón por diapositiva). |
-| `block_slxdslider/empty` | Aviso para quien edita cuando el bloque aún no tiene diapositivas. |
+| `block_slxdslider/slider` | Container (slider region), stage and initialisation of the AMD module. |
+| `block_slxdslider/slide` | One slide (image, caption, link). |
+| `block_slxdslider/controls` | Pause/play button and arrows. |
+| `block_slxdslider/indicators` | Dots (one button per slide). |
+| `block_slxdslider/empty` | Notice for editors when the block has no slides yet. |
 
-Al sobrescribirlas hay que conservar los atributos `data-region` y `data-action`, que usa el módulo
-`block_slxdslider/slider` (JavaScript sin dependencias).
+When overriding them, keep the `data-region` and `data-action` attributes, which are used by the
+`block_slxdslider/slider` module (dependency-free JavaScript).
 
-## Propiedades personalizadas de CSS
+## CSS custom properties
 
-Se pueden definir en `:root`, en el bloque (`.block_slxdslider`) o en el carrusel (`.slxdslider`):
+They can be set on `:root`, on the block (`.block_slxdslider`) or on the slider (`.slxdslider`):
 
-| Propiedad | Por defecto | Uso |
+| Property | Default | Use |
 |---|---|---|
-| `--slxdslider-accent` | `#0f6cbf` | Punto activo y fondo de las diapositivas sin imagen. |
-| `--slxdslider-caption-bg` | `rgba(0, 0, 0, 0.78)` | Fondo del pie de foto (mantener contraste con el texto). |
-| `--slxdslider-caption-color` | `#fff` | Texto del pie de foto. |
-| `--slxdslider-control-bg` | `rgba(0, 0, 0, 0.6)` | Fondo de flechas y botón de pausa. |
-| `--slxdslider-control-bg-hover` | `rgba(0, 0, 0, 0.8)` | Fondo de los controles al pasar el ratón. |
-| `--slxdslider-control-color` | `#fff` | Icono de flechas y botón de pausa. |
-| `--slxdslider-dot-color` | `#6a737b` | Puntos inactivos. |
-| `--slxdslider-focus-color` | `#fff` | Anillo interior del foco. |
-| `--slxdslider-focus-shadow` | `#000` | Anillo exterior del foco. |
-| `--slxdslider-peek-width` | `76%` | Ancho de la diapositiva central en el modo con vecinas (`--slxdslider-peek-width-small`, 86 %, en móvil). |
-| `--slxdslider-gap` | `0px` | Separación entre diapositivas. |
-| `--slxdslider-neighbour-opacity` | `0.5` | Opacidad de las vecinas. |
-| `--slxdslider-duration` | `0.5s` | Duración de la transición. |
-| `--slxdslider-radius` | `0` | Radio de las esquinas de las diapositivas. |
+| `--slxdslider-accent` | `#0f6cbf` | Active dot and background of slides without an image. |
+| `--slxdslider-caption-bg` | `rgba(0, 0, 0, 0.78)` | Caption background (keep the contrast with the text). |
+| `--slxdslider-caption-color` | `#fff` | Caption text. |
+| `--slxdslider-control-bg` | `rgba(0, 0, 0, 0.6)` | Background of the arrows and the pause button. |
+| `--slxdslider-control-bg-hover` | `rgba(0, 0, 0, 0.8)` | Background of the controls on hover. |
+| `--slxdslider-control-color` | `#fff` | Icon of the arrows and the pause button. |
+| `--slxdslider-dot-color` | `#6a737b` | Inactive dots. |
+| `--slxdslider-focus-color` | `#fff` | Inner focus ring. |
+| `--slxdslider-focus-shadow` | `#000` | Outer focus ring. |
+| `--slxdslider-peek-width` | `76%` | Width of the central slide with neighbouring slides (`--slxdslider-peek-width-small`, 86%, on mobile). |
+| `--slxdslider-gap` | `0px` | Gap between slides. |
+| `--slxdslider-neighbour-opacity` | `0.5` | Opacity of the neighbouring slides. |
+| `--slxdslider-duration` | `0.5s` | Transition duration. |
+| `--slxdslider-radius` | `0` | Corner radius of the slides. |
 
-El tamaño lo fija cada instancia con `--slxdslider-ratio` (p. ej. `16 / 9`) o `--slxdslider-height`. Con una proporción,
-la opción «Altura máxima» de la instancia (0 = sin límite, por defecto) añade `--slxdslider-max-height`: el carrusel
-mantiene la proporción mientras es estrecho y deja de crecer en altura al alcanzar ese valor (las imágenes se recortan con
-`object-fit: cover`).
+The size is set by each instance with `--slxdslider-ratio` (e.g. `16 / 9`) or `--slxdslider-height`. With an aspect
+ratio, the instance's "Maximum height (pixels)" option (0 = no limit, default) adds `--slxdslider-max-height`: the
+slider keeps the aspect ratio while it is narrow and stops growing in height when it reaches that value (the images are
+cropped with `object-fit: cover`).
 
-## Capacidades
+## Capabilities
 
-- `block/slxdslider:addinstance`: arquetipos *manager* y *editingteacher* (clonada de `moodle/site:manageblocks`). En la
-  portada lo añaden la administración y el gestor; en los cursos, el profesorado con permiso de edición.
+- `block/slxdslider:addinstance` ("Add a new Slider block"): *manager* and *editingteacher* archetypes (cloned from
+  `moodle/site:manageblocks`). On the site home page it is added by administrators and managers; in courses, by
+  teachers with editing rights.
 
-## Copia de seguridad y privacidad
+## Backup and privacy
 
-- La configuración viaja en `configdata` y las imágenes en el área `slides`, que se incluye en copias de seguridad y
-  restauraciones (y al duplicar el bloque). Las variantes adaptables (`slidevariants`) no se copian: se regeneran.
-- Privacidad: `null_provider`; el bloque solo guarda configuración e imágenes subidas por quien edita.
+- The settings travel in `configdata` and the images in the `slides` area, which is included in backups and restores
+  (and when the block is duplicated). The responsive variants (`slidevariants`) are not copied: they are regenerated.
+- Privacy: `null_provider`; the block only stores settings and images uploaded by editors.
 
-## Requisitos e instalación
+## Requirements and installation
 
-- Moodle 4.5 a 5.3 (`requires = 2024100700`, `supported = [405, 503]`). Sin dependencias.
-- Copiar la carpeta a `blocks/slxdslider` (en Moodle 5.1 o superior, `public/blocks/slxdslider`) y ejecutar `admin/cli/upgrade.php`.
+- Moodle 4.5 to 5.3 (`requires = 2024100700`, `supported = [405, 503]`). No dependencies.
+- Copy the folder to `blocks/slxdslider` (on Moodle 5.1 or later, `public/blocks/slxdslider`) and run
+  `admin/cli/upgrade.php`.
 
-## Desarrollo
+## Development
 
-- JavaScript en `amd/src/slider.js`; compilar con `grunt amd --root=public/blocks/slxdslider`.
-- Tests: PHPUnit (`tests/slider_test.php`, `tests/local/responsive_image_test.php`, `tests/privacy/provider_test.php`) y
-  Behat (`tests/behat/slider.feature`).
+- JavaScript in `amd/src/slider.js`; build with `grunt amd --root=public/blocks/slxdslider`.
+- Tests: PHPUnit (`tests/slider_test.php`, `tests/local/responsive_image_test.php`, `tests/privacy/provider_test.php`)
+  and Behat (`tests/behat/slider.feature`).
 
-## Licencia
+## Licence
 
-GNU GPL v3 o posterior. © 2026 Studio LXD.
+GNU GPL v3 or later. © 2026 Studio LXD.
